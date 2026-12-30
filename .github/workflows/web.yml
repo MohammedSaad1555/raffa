@@ -30,7 +30,7 @@ jobs:
         run: flutter pub get
       - name: Build the web app
         # PERSONAL=true: runs without Firebase, data stays on the phone.
-        run: flutter build web --release --base-href /${{ github.event.repository.name }}/ --dart-define=PERSONAL=true
+        run: flutter build web --release --no-web-resources-cdn --base-href /${{ github.event.repository.name }}/ --dart-define=PERSONAL=true
       - uses: actions/upload-pages-artifact@v3
         with:
           path: build/web
