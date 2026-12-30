@@ -1,0 +1,55 @@
+# Manual check: builds the web version, opens it in a phone-sized browser and saves
+# screenshots plus console messages to the "screenshots" branch.
+name: فحص الشاشة
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter build web --release --no-web-resources-cdn --base-href /raffa/ --dart-define=PERSONAL=true
+      - name: Serve and screenshot
+        run: |
+          mkdir -p site && cp -r build/web site/raffa
+          (cd site && python3 -m http.server 8080 >/dev/null 2>&1 &)
+          npm i -g playwright@1.49.1 >/dev/null
+          npx playwright install --with-deps chromium >/dev/null
+          mkdir -p shots
+          cat > shot.js <<'JS'
+          const { chromium, devices } = require(process.env.PW);
+          (async () => {
+            const b = await chromium.launch();
+            const ctx = await b.newContext({ ...devices['iPhone 13'], locale: 'ar-SA' });
+            const p = await ctx.newPage();
+            const log = [];
+            p.on('console', m => log.push(m.type() + ': ' + m.text()));
+            p.on('pageerror', e => log.push('pageerror: ' + e.message));
+            await p.goto('http://localhost:8080/raffa/', { waitUntil: 'load' });
+            await p.waitForTimeout(12000);
+            await p.screenshot({ path: 'shots/1-start.png' });
+            // tap the main button near the bottom of the welcome screen
+            await p.mouse.click(195, 760); await p.waitForTimeout(4000);
+            await p.screenshot({ path: 'shots/2-after-tap.png' });
+            require('fs').writeFileSync('shots/console.txt', log.join('\n'));
+            await b.close();
+          })();
+          JS
+          PW=$(npm root -g)/playwright node shot.js
+          cat shots/console.txt | head -50
+      - name: Save screenshots to a branch
+        run: |
+          cd shots
+          git init -q && git checkout -q -b screenshots
+          git add -A && git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -qm "screenshots"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" screenshots
