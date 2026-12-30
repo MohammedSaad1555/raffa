@@ -1,0 +1,17 @@
+# Flutter / Dart
+.dart_tool/
+.packages
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+pubspec.lock.bak
+# Generated platform folders (created by the build)
+/ios/
+/android/
+# Firebase secrets
+google-services.json
+GoogleService-Info.plist
+firebase_options.dart
+firebase/functions/node_modules/
+firebase/functions/lib/
+.env

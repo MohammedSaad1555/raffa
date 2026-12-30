@@ -1,0 +1,40 @@
+# Codemagic builds the iPhone app on a Mac in the cloud, so no Mac is needed.
+# Free plan: 500 Mac build minutes a month (one build takes about 10–15 minutes).
+#
+# Workflow «personal-ipa»: an unsigned raffa.ipa for your own iPhone.
+#   Install it from Windows with Sideloadly using your free Apple ID.
+#   Apple lets a free Apple ID's apps run for 7 days, then you install it again (your data stays).
+#   PERSONAL=true: runs without Firebase, data stays on the phone, non-AI Pro features unlocked.
+workflows:
+  personal-ipa:
+    name: رفّاع — نسخة شخصية للآيفون
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Create the iOS project files
+        script: |
+          flutter create --org app.raffa --project-name raffa --platforms=ios .
+      - name: App name, iOS version, camera and photo permissions
+        script: |
+          PLIST=ios/Runner/Info.plist
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName رفّاع" "$PLIST" || /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string رفّاع" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string نستخدم الكاميرا لتصوير وجبتك وتقدير سعراتها." "$PLIST" || true
+          /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryUsageDescription string نستخدم الصور لاختيار صورة وجبتك وتقدير سعراتها." "$PLIST" || true
+          sed -i '' "s/^# platform :ios.*/platform :ios, '15.0'/" ios/Podfile || true
+          sed -i '' "s/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]*;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g" ios/Runner.xcodeproj/project.pbxproj
+      - name: Get packages
+        script: |
+          flutter pub get
+      - name: Build the app and pack raffa.ipa
+        script: |
+          flutter build ios --release --no-codesign --dart-define=PERSONAL=true
+          rm -rf Payload raffa.ipa
+          mkdir Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          zip -qry raffa.ipa Payload
+    artifacts:
+      - raffa.ipa

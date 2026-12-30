@@ -1,0 +1,6 @@
+<!-- أضفها داخل <dict> في ios/Runner/Info.plist -->
+<!-- مطلوبة لميزة Pro: تصوير الوجبة لتقدير السعرات -->
+<key>NSCameraUsageDescription</key>
+<string>نستخدم الكاميرا لتصوير وجبتك وتقدير سعراتها.</string>
+<key>NSPhotoLibraryUsageDescription</key>
+<string>نستخدم الصور لاختيار صورة وجبتك وتقدير سعراتها.</string>
