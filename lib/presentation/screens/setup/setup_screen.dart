@@ -110,6 +110,15 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   }
 
   Future<void> _finish() async {
+    try {
+      await _save();
+    } catch (e) {
+      // Never fail silently: tell the user (and give a detail Claude can fix from a screenshot).
+      if (mounted) toast(context, 'ما قدرنا نحفظ إعدادك. صوّر هذي الرسالة: $e');
+    }
+  }
+
+  Future<void> _save() async {
     final p = UserProfile(
       displayName: d.name,
       age: d.age!,
