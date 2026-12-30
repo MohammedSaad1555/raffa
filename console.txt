@@ -1,0 +1,19 @@
+warning: [GroupMarkerNotSet(crbug.com/242999)!:A0301C00643E0000]Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.
+debug: Injecting <script> tag. Using callback.
+warning: [GroupMarkerNotSet(crbug.com/242999)!:A0301C00643E0000]Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.
+warning: [GroupMarkerNotSet(crbug.com/242999)!:A0601C00643E0000]Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.
+log: Got object store box in database raffa_v1.
+debug: TrustedTypes available. Creating policy: flutterfire-firebase_core
+debug: Initializing Firebase firebase_core
+debug: TrustedTypes available. Creating policy: flutterfire-firebase_firestore
+debug: Initializing Firebase firebase_firestore
+debug: TrustedTypes available. Creating policy: flutterfire-firebase_functions
+debug: Initializing Firebase firebase_functions
+debug: TrustedTypes available. Creating policy: flutterfire-firebase_analytics
+debug: Initializing Firebase firebase_analytics
+debug: TrustedTypes available. Creating policy: flutterfire-firebase_auth
+debug: Initializing Firebase firebase_auth
+debug: TrustedTypes available. Creating policy: flutterfire-firebase_storage
+debug: Initializing Firebase firebase_storage
+log: ⚠️ Firebase not configured — running in local development mode.
+warning: [GroupMarkerNotSet(crbug.com/242999)!:A0901C00643E0000]Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.
