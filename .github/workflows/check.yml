@@ -39,8 +39,11 @@ jobs:
             await p.waitForTimeout(12000);
             await p.screenshot({ path: 'shots/1-start.png' });
             // tap the main button near the bottom of the welcome screen
-            await p.mouse.click(195, 760); await p.waitForTimeout(4000);
+            await p.mouse.click(195, 588); await p.waitForTimeout(4000);
             await p.screenshot({ path: 'shots/2-after-tap.png' });
+            // next screen: tap the main button again (bottom of the screen)
+            await p.mouse.click(195, 790); await p.waitForTimeout(4000);
+            await p.screenshot({ path: 'shots/3-next.png' });
             require('fs').writeFileSync('shots/console.txt', log.join('\n'));
             await b.close();
           })();
