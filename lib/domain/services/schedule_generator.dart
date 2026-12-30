@@ -377,6 +377,19 @@ class ScheduleGenerator {
         exclude.add(ex.id);
       }
     }
+    // Safety net: very limited equipment plus injuries can leave a session almost empty.
+    // Fill it with whatever safe exercises exist for this session's muscles, then the core.
+    if (chosen.length < min(maxEx, 3)) {
+      for (final m in [...type.muscles, Muscle.core, Muscle.glutes, Muscle.back, Muscle.chest, Muscle.quads]) {
+        if (chosen.length >= min(maxEx, 3)) break;
+        if (avoid.contains(m.area) && chosen.isNotEmpty) continue;
+        final ex = catalog.pickForMuscle(m, eq, p.injuries, p.level, exclude: exclude);
+        if (ex != null) {
+          chosen.add(ex);
+          exclude.add(ex.id);
+        }
+      }
+    }
     final planned = <PlannedExercise>[];
     for (final e in chosen) {
       final hit = areasOf(e).intersection(avoid);
