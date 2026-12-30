@@ -1,4 +1,5 @@
 import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -115,6 +116,11 @@ class WaterScreen extends ConsumerWidget {
             ),
           ),
           const SectionTitle('التذكيرات'),
+          if (kIsWeb)
+            const Padding(
+              padding: EdgeInsets.only(bottom: 8),
+              child: Dim('نسخة الويب ما ترسل تذكيرات حاليًا. افتح رفّاع واضغط + كل ما تشرب.', size: 12),
+            ),
           RCard(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             child: Column(

@@ -45,6 +45,7 @@ class NotificationService {
   Stream<String> get routes => _routes.stream;
 
   Future<void> init() async {
+    if (kIsWeb) return; // the web version has no local notifications yet
     tzdata.initializeTimeZones();
     try {
       tz.setLocalLocation(tz.getLocation(await FlutterTimezone.getLocalTimezone()));
@@ -100,6 +101,7 @@ class NotificationService {
   );
 
   Future<bool> requestPermission() async {
+    if (kIsWeb) return false;
     final android = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
     final ios = _plugin.resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>();
     final a = await android?.requestNotificationsPermission();
@@ -112,6 +114,7 @@ class NotificationService {
 
   /// One weekly notification per training day at the user's training time.
   Future<void> scheduleWorkouts(WeeklyPlan plan, int hour, int minute) async {
+    if (kIsWeb) return;
     for (var d = 1; d <= 7; d++) {
       await _plugin.cancel(_workoutBase + d);
     }
@@ -141,6 +144,7 @@ class NotificationService {
   }
 
   Future<void> cancelWorkouts() async {
+    if (kIsWeb) return;
     for (var d = 1; d <= 7; d++) {
       await _plugin.cancel(_workoutBase + d);
     }
@@ -148,6 +152,7 @@ class NotificationService {
 
   /// Daily water reminders every [intervalHours] between 9:00 and 21:00.
   Future<void> scheduleWater({required bool enabled, int intervalHours = 2}) async {
+    if (kIsWeb) return;
     for (var i = 0; i < 20; i++) {
       await _plugin.cancel(_waterBase + i);
     }

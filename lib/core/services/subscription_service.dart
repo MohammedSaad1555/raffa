@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -23,7 +22,8 @@ class SubscriptionService {
       _ctrl.add(true);
       return;
     }
-    final key = Platform.isIOS ? Env.revenueCatAppleKey : Env.revenueCatGoogleKey;
+    if (kIsWeb) return; // store purchases exist only in the phone apps
+    final key = defaultTargetPlatform == TargetPlatform.iOS ? Env.revenueCatAppleKey : Env.revenueCatGoogleKey;
     if (key.isEmpty) return; // not configured: everyone is on Free
     try {
       await Purchases.configure(PurchasesConfiguration(key));

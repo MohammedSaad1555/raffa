@@ -1,0 +1,46 @@
+# Builds the web version of Raffa and publishes it to GitHub Pages:
+#   https://<username>.github.io/raffa/
+# Runs on every push to main, or by hand from the Actions tab.
+name: نسخة الويب
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Get packages
+        run: flutter pub get
+      - name: Build the web app
+        # PERSONAL=true: runs without Firebase, data stays on the phone.
+        run: flutter build web --release --base-href /${{ github.event.repository.name }}/ --dart-define=PERSONAL=true
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
