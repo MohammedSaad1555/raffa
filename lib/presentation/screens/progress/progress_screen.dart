@@ -166,6 +166,9 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
               Dim('آخر تحديث: ${review.createdAt.day}/${review.createdAt.month}', size: 12),
             ],
             const SizedBox(height: 8),
+            if (!ref.watch(remoteCoachProvider).available)
+              const Dim('المراجعة بالذكاء الاصطناعي تحتاج ربط الخادم، وما هي مفعّلة في هذي النسخة بعد. باقي المدرب (الأوزان والجولات والراحة النشطة) شغال عادي.', size: 12)
+            else
             OutlinedButton(
               onPressed:
                   _loadingReview || (review != null && DateTime.now().difference(review.createdAt).inDays < 7 && review.insights.isNotEmpty)

@@ -348,6 +348,24 @@ class _AddMealSheetState extends ConsumerState<_AddMealSheet> {
   ));
 
   Widget _aiPane() {
+    // No AI server connected (e.g. the personal web version): say so instead of a button that fails.
+    if (!ref.watch(remoteCoachProvider).available) {
+      return ListView(
+        children: [
+          RCard(
+            child: Column(
+              children: [
+                const IconBox(Icons.auto_awesome_outlined, active: true, size: 52),
+                const SizedBox(height: 10),
+                const Text('تقدير الوجبة بالذكاء الاصطناعي', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+                const SizedBox(height: 6),
+                const Dim('هذي الميزة تحتاج ربط رفّاع بخادم الذكاء الاصطناعي، وما هي مفعّلة في هذي النسخة بعد. سجّل أكلك من «القائمة» أو «يدوي».', align: TextAlign.center),
+              ],
+            ),
+          ),
+        ],
+      );
+    }
     if (!ref.watch(isProProvider)) {
       return ListView(
         children: [
