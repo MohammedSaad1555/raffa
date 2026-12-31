@@ -35,15 +35,21 @@ void main() {
       final t = NutritionCalculator.targets(_p(w: w));
       print('وزن $w كغ، طول 170: ${t.kcal} سعرة • بروتين ${t.protein} غ • ماء ${NutritionCalculator.waterTargetMl(_p(w: w), trainingDay: true)} مل');
     }
-    final byW = weights.map((w) => kcal(_p(w: w))).toList();
+    // Same person, goal without a deficit, so the underweight rule doesn't mix in.
+    final byW = weights.map((w) => kcal(_p(w: w, goal: Goal.fitness))).toList();
     for (var i = 1; i < byW.length; i++) {
       expect(byW[i], greaterThan(byW[i - 1]), reason: 'heavier must need more calories');
     }
-    expect(kcal(_p(h: 190)), greaterThan(kcal(_p(h: 150))));
+    expect(kcal(_p(h: 190)), greaterThan(kcal(_p(h: 170))));
+    // 40 kg at 170 cm is underweight: no deficit even with a fat-loss goal.
+    expect(kcal(_p(w: 40, goal: Goal.fatLoss)), kcal(_p(w: 40, goal: Goal.fitness)));
+    expect(kcal(_p(w: 40, goal: Goal.recomp)), kcal(_p(w: 40, goal: Goal.fitness)));
+    expect(gen.generate(_p(w: 40)).notes.any((n) => n.contains('أقل من الطبيعي')), isTrue);
     expect(kcal(_p(age: 60)), lessThan(kcal(_p(age: 20))));
     expect(kcal(_p(sex: Sex.female)), lessThan(kcal(_p())));
     expect(kcal(_p(days: 6)), greaterThan(kcal(_p(days: 2))));
-    print('طول 150 / 170 / 190: ${kcal(_p(h: 150))} / ${kcal(_p())} / ${kcal(_p(h: 190))}');
+    print('طول 160 / 170 / 190: ${kcal(_p(h: 160))} / ${kcal(_p())} / ${kcal(_p(h: 190))}');
+    print('40 كغ (أقل من الطبيعي) بهدف خسارة الدهون: ${kcal(_p(w: 40, goal: Goal.fatLoss))} = احتياجه بدون عجز');
     print('عمر 20 / 40 / 60: ${kcal(_p(age: 20))} / ${kcal(_p(age: 40))} / ${kcal(_p(age: 60))}');
     print('ذكر / أنثى: ${kcal(_p())} / ${kcal(_p(sex: Sex.female))}');
     print('يومين / 6 أيام تمرين: ${kcal(_p(days: 2))} / ${kcal(_p(days: 6))}');

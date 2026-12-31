@@ -20,6 +20,8 @@ class NutritionCalculator {
     };
     kcal += p.kcalAdjust; // learned from the body-weight trend
     kcal = max(kcal, bmr * 1.05); // never prescribe below BMR
+    // Underweight (BMI < 18.5): never a calorie deficit, whatever the goal.
+    if (isUnderweight(p)) kcal = max(kcal, tdee);
     final proteinPerKg = switch (p.goal) {
       Goal.fatLoss => 2.0,
       Goal.muscle || Goal.strength => 1.8,
@@ -31,6 +33,9 @@ class NutritionCalculator {
     final carbs = max(0.0, (kcal - protein * 4 - fat * 9) / 4);
     return MacroTargets(kcal: kcal.round(), protein: protein.round(), carbs: carbs.round(), fat: fat.round());
   }
+
+  static double bmi(UserProfile p) => p.weightKg / pow(p.heightCm / 100, 2);
+  static bool isUnderweight(UserProfile p) => bmi(p) < 18.5;
 
   /// Extra energy from the user's sports, averaged over the week. Each session is assumed
   /// to last an hour: (MET − 1) × kg × 1 h. A football match (MET 7) at 80 kg ≈ 480 kcal.

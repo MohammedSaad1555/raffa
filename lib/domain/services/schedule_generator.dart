@@ -5,6 +5,7 @@ import '../entities/exercise.dart';
 import '../entities/plan.dart';
 import '../entities/user_profile.dart';
 import 'exercise_catalog.dart';
+import 'nutrition_calculator.dart';
 
 class ScheduleResult {
   final WeeklyPlan plan;
@@ -130,6 +131,9 @@ class ScheduleGenerator {
     notes.addAll(_restNotes(days, p.sports));
     if (p.focus.isNotEmpty) {
       notes.add('زدنا جولة على تمارين ${p.focus.map((m) => m.label).join('، ')} لأنك اخترت تركز عليها.');
+    }
+    if ((p.goal == Goal.fatLoss || p.goal == Goal.recomp) && NutritionCalculator.isUnderweight(p)) {
+      notes.add('وزنك أقل من الطبيعي لطولك، فما حطينا عجز في السعرات وخلّيناها على احتياجك. ننصحك تستشير طبيب أو أخصائي تغذية قبل ما تحاول تنزل وزن.');
     }
     if (p.age >= 50) notes.add('إحماء 12 دقيقة وراحة أطول شوي بين الجولات، عشان مفاصلك وعضلاتك تتجهز صح.');
     if (p.level == Level.beginner && n >= 5) {
