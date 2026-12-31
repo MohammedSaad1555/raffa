@@ -421,7 +421,7 @@ class ScheduleGenerator {
     final chosen = <Exercise>[];
     final exclude = <String>{};
     void add(Muscle m) {
-      final ex = catalog.pickForMuscle(m, eq, p.injuries, p.level, exclude: exclude);
+      final ex = catalog.pickForMuscleOrHelper(m, eq, p.injuries, p.level, exclude: exclude);
       if (ex != null) {
         chosen.add(ex);
         exclude.add(ex.id);

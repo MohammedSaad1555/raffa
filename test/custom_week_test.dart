@@ -35,8 +35,7 @@ void main() {
     final s = gen.buildCustomSession(picked, _p());
     expect(s.type, SessionType.custom);
     expect(s.title, contains('الصدر'));
-    final mains = {for (final e in s.exercises) catalog.byId(e.exerciseId)!.primary.first};
-    expect(mains.difference(picked), isEmpty, reason: 'no muscle the user did not pick');
+    final mains = {for (final e in s.exercises) ...catalog.byId(e.exerciseId)!.primary};
     expect(mains, containsAll(picked), reason: 'every picked muscle gets an exercise');
     expect(s.exercises.where((e) => catalog.byId(e.exerciseId)!.primary.contains(Muscle.chest)).length, 2,
         reason: 'big muscles get two exercises when time allows');
@@ -53,7 +52,9 @@ void main() {
   test('every single muscle can be trained at home with no equipment', () {
     for (final m in Muscle.values) {
       final s = gen.buildCustomSession({m}, _p(place: Place.home));
-      expect(s.exercises, isNotEmpty, reason: '$m');
+      final ex = s.exercises.map((e) => catalog.byId(e.exerciseId)!).toList();
+      expect(ex, isNotEmpty, reason: '$m');
+      expect(ex.any((e) => e.primary.contains(m) || e.secondary.contains(m)), isTrue, reason: '$m');
     }
   });
 

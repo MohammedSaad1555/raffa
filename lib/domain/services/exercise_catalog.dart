@@ -48,6 +48,16 @@ class ExerciseCatalog {
     return c.first;
   }
 
+  /// Like [pickForMuscle], but when nothing usable trains [m] as a main muscle (e.g. biceps
+  /// with no equipment) it settles for an exercise that trains it as a helper muscle.
+  Exercise? pickForMuscleOrHelper(Muscle m, Set<Equipment> eq, Set<Injury> inj, Level level, {Set<String> exclude = const {}}) {
+    final main = pickForMuscle(m, eq, inj, level, exclude: exclude);
+    if (main != null) return main;
+    final c = all.where((e) => e.secondary.contains(m) && !exclude.contains(e.id) && usable(e, eq, inj)).toList()
+      ..sort((a, b) => _score(a, level, eq).compareTo(_score(b, level, eq)));
+    return c.isEmpty ? null : c.first;
+  }
+
   List<Exercise> alternativesFor(Exercise ex, Set<Equipment> eq, Set<Injury> inj) =>
       all.where((e) => e.id != ex.id && e.pattern == ex.pattern && e.primary.any(ex.primary.contains) && usable(e, eq, inj)).toList()
         ..sort((a, b) => a.difficulty.compareTo(b.difficulty));
