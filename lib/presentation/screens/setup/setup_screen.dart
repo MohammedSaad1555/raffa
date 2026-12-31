@@ -73,6 +73,33 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     final existing = ref.read(profileProvider);
     d = existing != null ? _Draft.from(existing) : _Draft();
     d.name ??= ref.read(authRepoProvider).current?.name;
+    _ageC.text = d.age?.toString() ?? '';
+    _heightC.text = d.height?.toStringAsFixed(0) ?? '';
+    _weightC.text = d.weight == null ? '' : _fmt(d.weight!);
+  }
+
+  // The number fields are read from their controllers (not only from onChanged), so a value
+  // typed with Arabic digits, autofilled or pasted is never lost.
+  final _ageC = TextEditingController();
+  final _heightC = TextEditingController();
+  final _weightC = TextEditingController();
+
+  static String _fmt(double v) => v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toString();
+
+  static double? _parse(String t) => double.tryParse(normalizeDigits(t.trim()));
+
+  void _readBasics() {
+    d.age = _parse(_ageC.text)?.round();
+    d.height = _parse(_heightC.text);
+    d.weight = _parse(_weightC.text);
+  }
+
+  @override
+  void dispose() {
+    _ageC.dispose();
+    _heightC.dispose();
+    _weightC.dispose();
+    super.dispose();
   }
 
   List<_Step> get _steps => [
@@ -100,7 +127,10 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   };
 
   Future<void> _next() async {
-    if (_step == _Step.basics && !_basicsKey.currentState!.validate()) return;
+    if (_step == _Step.basics) {
+      if (!_basicsKey.currentState!.validate()) return;
+      _readBasics();
+    }
     FocusScope.of(context).unfocus();
     if (_i < _steps.length - 1) {
       setState(() => _i++);
@@ -119,6 +149,12 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   }
 
   Future<void> _save() async {
+    _readBasics();
+    if (d.age == null || d.height == null || d.weight == null || d.sex == null) {
+      setState(() => _i = 0);
+      toast(context, 'تأكد من العمر والطول والوزن والجنس في أول خطوة.');
+      return;
+    }
     final p = UserProfile(
       displayName: d.name,
       age: d.age!,
@@ -392,32 +428,19 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
           _num(
             'العمر',
             'سنة',
-            d.age?.toString(),
-            (v) => d.age = int.tryParse(v),
-            (v) => ProfileValidator.age(int.tryParse(v ?? '')),
+            _ageC,
+            (v) => ProfileValidator.age(_parse(v ?? '')?.round()),
             decimal: false,
           ),
           const SizedBox(height: 12),
           Row(
             children: [
               Expanded(
-                child: _num(
-                  'الطول',
-                  'سم',
-                  d.height?.toStringAsFixed(0),
-                  (v) => d.height = double.tryParse(v),
-                  (v) => ProfileValidator.height(double.tryParse(v ?? '')),
-                ),
+                child: _num('الطول', 'سم', _heightC, (v) => ProfileValidator.height(_parse(v ?? ''))),
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: _num(
-                  'الوزن',
-                  'كجم',
-                  d.weight?.toString(),
-                  (v) => d.weight = double.tryParse(v),
-                  (v) => ProfileValidator.weight(double.tryParse(v ?? '')),
-                ),
+                child: _num('الوزن', 'كجم', _weightC, (v) => ProfileValidator.weight(_parse(v ?? ''))),
               ),
             ],
           ),
@@ -463,14 +486,13 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   Widget _num(
     String label,
     String unit,
-    String? init,
-    void Function(String) onChanged,
+    TextEditingController controller,
     String? Function(String?) v, {
     bool decimal = true,
   }) => TextFormField(
-    initialValue: init,
+    controller: controller,
     keyboardType: TextInputType.numberWithOptions(decimal: decimal),
-    inputFormatters: [const ArabicDigitsFormatter(), FilteringTextInputFormatter.allow(RegExp(decimal ? r'[0-9.]' : r'[0-9]'))],
+    inputFormatters: [const ArabicDigitsFormatter(), FilteringTextInputFormatter.allow(RegExp(decimal ? r'[0-9.٠-٩۰-۹٫]' : r'[0-9٠-٩۰-۹]'))],
     decoration: InputDecoration(
       hintText: label,
       suffixText: unit,
@@ -483,7 +505,6 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
         size: 20,
       ),
     ),
-    onChanged: onChanged,
     validator: v,
     autovalidateMode: AutovalidateMode.onUserInteraction,
   );
