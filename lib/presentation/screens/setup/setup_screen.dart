@@ -270,13 +270,14 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     _Step.basics => _basics(),
     _Step.goal => [
       _title('ما هدفك؟', 'اختر الهدف الرئيسي لرحلتك.'),
-      for (final g in Goal.values)
+      for (final g in const [Goal.recomp, Goal.fatLoss, Goal.muscle, Goal.strength, Goal.fitness])
         OptionTile(
           icon: switch (g) {
             Goal.muscle => Icons.fitness_center,
             Goal.fatLoss => Icons.local_fire_department_outlined,
             Goal.strength => Icons.bolt,
             Goal.fitness => Icons.favorite_border,
+            Goal.recomp => Icons.auto_awesome_outlined,
           },
           title: g.label,
           subtitle: g.hint,

@@ -16,6 +16,7 @@ class NutritionCalculator {
       Goal.muscle => tdee * 1.1,
       Goal.strength => tdee * 1.05,
       Goal.fitness => tdee,
+      Goal.recomp => tdee * 0.9, // small deficit: lose fat slowly while building muscle
     };
     kcal += p.kcalAdjust; // learned from the body-weight trend
     kcal = max(kcal, bmr * 1.05); // never prescribe below BMR
@@ -23,6 +24,7 @@ class NutritionCalculator {
       Goal.fatLoss => 2.0,
       Goal.muscle || Goal.strength => 1.8,
       Goal.fitness => 1.6,
+      Goal.recomp => 2.2,
     };
     final protein = p.weightKg * proteinPerKg;
     final fat = kcal * 0.25 / 9;

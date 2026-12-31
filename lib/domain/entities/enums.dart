@@ -2,7 +2,7 @@
 
 enum Sex { male, female }
 
-enum Goal { muscle, fatLoss, strength, fitness }
+enum Goal { muscle, fatLoss, strength, fitness, recomp }
 
 enum Level { beginner, novice, intermediate, advanced }
 
@@ -41,12 +41,14 @@ extension GoalL on Goal {
     Goal.fatLoss => 'خسارة الدهون',
     Goal.strength => 'زيادة القوة',
     Goal.fitness => 'لياقة وصحة عامة',
+    Goal.recomp => 'تنشيف وبناء عضل',
   };
   String get hint => switch (this) {
     Goal.muscle => 'تضخيم وشكل أفضل للجسم',
-    Goal.fatLoss => 'نزول الوزن مع الحفاظ على العضل',
+    Goal.fatLoss => 'نزول وزن أسرع مع الحفاظ على العضل',
     Goal.strength => 'رفع أوزان أثقل',
     Goal.fitness => 'نشاط وطاقة وصحة',
+    Goal.recomp => 'تنزل دهون وتبني عضل بنفس الوقت',
   };
 }
 

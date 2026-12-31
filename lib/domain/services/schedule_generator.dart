@@ -149,6 +149,8 @@ class ScheduleGenerator {
     Goal.strength => p.level == Level.beginner
         ? 'هدفك القوة: عدات قليلة (5–8) بأوزان أثقل وراحة أطول بين الجولات.'
         : 'هدفك القوة: عدات قليلة (5–8) بأوزان أثقل، وراحة أطول، وجولة زيادة على التمارين الأساسية.',
+    Goal.recomp =>
+      'هدفك تنشيف وبناء عضل: عجز بسيط في السعرات (حوالي 10%) وبروتين عالي، مع تمارين تضخيم (8–12 عدة) وزيادة تدريجية في الأوزان. وزنك بينزل ببطء، بس شكلك بيتغير أوضح. وهدف خطواتك اليومي ${stepsTarget(p.goal)} خطوة.',
     Goal.muscle => 'هدفك بناء العضل: 8–12 عدة لأغلب التمارين، وهو أفضل نطاق للتضخيم، مع زيادة تدريجية في الأوزان.',
   };
 
@@ -156,6 +158,7 @@ class ScheduleGenerator {
   static int? stepsTarget(Goal g) => switch (g) {
     Goal.fatLoss => 9000,
     Goal.fitness => 8000,
+    Goal.recomp => 8000,
     _ => null,
   };
 
@@ -495,6 +498,7 @@ class ScheduleGenerator {
       Goal.muscle => compound ? (8, 12, 90) : (10, 15, 60),
       Goal.fatLoss => compound ? (8, 12, 75) : (12, 15, 45),
       Goal.fitness => compound ? (10, 15, 60) : (12, 15, 45),
+      Goal.recomp => compound ? (8, 12, 90) : (10, 15, 60),
     };
     if (p.goal == Goal.strength && compound && p.age < 18) (repMin, repMax) = (6, 10);
     if (!e.isLoaded) {

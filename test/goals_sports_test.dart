@@ -135,6 +135,16 @@ void main() {
       expect(ScheduleGenerator.stepsTarget(Goal.fatLoss), isNotNull);
     });
 
+    test('recomp: small deficit, highest protein, hypertrophy reps', () {
+      final k = {for (final g in Goal.values) g: NutritionCalculator.targets(_p(goal: g, days: 5))};
+      expect(k[Goal.recomp]!.kcal, lessThan(k[Goal.fitness]!.kcal));
+      expect(k[Goal.recomp]!.kcal, greaterThan(k[Goal.fatLoss]!.kcal));
+      expect(k[Goal.recomp]!.protein, greaterThanOrEqualTo(k[Goal.fatLoss]!.protein));
+      final pe = firstCompound(_p(goal: Goal.recomp));
+      expect((pe.repMin, pe.repMax), (8, 12));
+      expect(ScheduleGenerator.goalNote(_p(goal: Goal.recomp)), contains('تنشيف'));
+    });
+
     test('calories and protein differ by goal', () {
       final k = {for (final g in Goal.values) g: NutritionCalculator.targets(_p(goal: g))};
       expect(k[Goal.fatLoss]!.kcal, lessThan(k[Goal.fitness]!.kcal));
