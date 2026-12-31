@@ -634,6 +634,38 @@ const kExercises = <Exercise>[
     mistakes: ['فتح المرفقين.', 'هبوط الحوض.'],
     avoidIf: {Injury.wrist},
   ),
+  // Equipment-free options so every muscle can be trained at home.
+  Exercise(
+    id: 'towel_curl',
+    nameAr: 'ثني البايسبس بالمنشفة',
+    nameEn: 'Towel Curl',
+    pattern: MovementPattern.arms,
+    primary: [Muscle.biceps],
+    options: [<Equipment>{}],
+    difficulty: 1,
+    steps: [
+      'اقعد على كرسي، ولفّ منشفة تحت قدمك وامسك طرفيها بيديك.',
+      'اثنِ المرفقين وارفع المنشفة، وقاوم بقدمك عشان تصير الحركة صعبة.',
+      'انزل ببطء وأنت تقاوم.',
+    ],
+    mistakes: ['تحريك الكتفين بدل المرفقين.', 'مقاومة خفيفة: اضغط بقدمك أقوى.'],
+  ),
+  Exercise(
+    id: 'table_row',
+    nameAr: 'تجديف تحت الطاولة',
+    nameEn: 'Table Inverted Row',
+    pattern: MovementPattern.pullH,
+    primary: [Muscle.back],
+    secondary: [Muscle.biceps],
+    options: [<Equipment>{}],
+    difficulty: 2,
+    steps: [
+      'انسدح تحت طاولة قوية وثابتة، وامسك حافتها بيديك.',
+      'خلّ جسمك مستقيم من الكتف للكعب.',
+      'اسحب صدرك للطاولة، ثم انزل ببطء.',
+    ],
+    mistakes: ['طاولة خفيفة أو تتحرك: تأكد إنها تتحمل وزنك.', 'هبوط الحوض.'],
+  ),
   // ── Legs isolation / calves ──
   Exercise(
     id: 'leg_curl',
