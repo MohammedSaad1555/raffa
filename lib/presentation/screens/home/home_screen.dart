@@ -330,7 +330,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 const SizedBox(height: 6),
                 SizedBox(
                   width: 200,
-                  child: Text(today.type.label, style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w700, height: 1.25)),
+                  child: Text(today.title, style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w700, height: 1.25)),
                 ),
                 const SizedBox(height: 10),
                 Row(
@@ -345,7 +345,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ],
                 ),
                 const SizedBox(height: 6),
-                Text(sessionMuscles(today.type), style: const TextStyle(color: RC.green, fontSize: 13)),
+                Text(today.isCustom ? 'اخترت عضلاتها بنفسك' : sessionMuscles(today.type), style: const TextStyle(color: RC.green, fontSize: 13)),
                 if (today.finisher != null) ...[
                   const SizedBox(height: 4),
                   Dim('+ ${today.finisher!.label}: ${today.finisher!.minutes} دقيقة', size: 12),
@@ -377,7 +377,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     for (var i = 0; i < 7; i++) {
       d = Weekdays.next(d);
       final s = plan.days[d];
-      if (s != null) return '${Weekdays.name(d)} • ${s.type.label}';
+      if (s != null) return '${Weekdays.name(d)} • ${s.title}';
     }
     return null;
   }

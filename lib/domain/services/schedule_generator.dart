@@ -243,7 +243,7 @@ class ScheduleGenerator {
   }
 
   /// How hard a session type works the given areas (sum of slot weights).
-  static double areaLoad(SessionType t, Set<BodyArea> areas) => areas.fold(0.0, (a, x) => a + (_loads[t]![x] ?? 0));
+  static double areaLoad(SessionType t, Set<BodyArea> areas) => areas.fold(0.0, (a, x) => a + (_loads[t]?[x] ?? 0));
 
   static int cost(Map<int, SessionType> a, List<SportActivity> sports) {
     var c = 0.0;
@@ -406,6 +406,59 @@ class ScheduleGenerator {
       eased: eased,
     );
   }
+
+  /// A session the user designed by picking muscles. One exercise per muscle first, then a
+  /// second one for the big muscles while the session length allows. Compounds go first.
+  PlannedSession buildCustomSession(Set<Muscle> muscles, UserProfile p, {Set<BodyArea> avoid = const {}}) {
+    const order = [
+      Muscle.chest, Muscle.back, Muscle.quads, Muscle.hamstrings, Muscle.glutes,
+      Muscle.shoulders, Muscle.biceps, Muscle.triceps, Muscle.calves, Muscle.core,
+    ];
+    const big = {Muscle.chest, Muscle.back, Muscle.quads, Muscle.hamstrings, Muscle.glutes, Muscle.shoulders};
+    final picked = order.where(muscles.contains).toList();
+    final eq = p.availableEquipment;
+    final maxEx = max(maxExercises(p.sessionMinutes), picked.length);
+    final chosen = <Exercise>[];
+    final exclude = <String>{};
+    void add(Muscle m) {
+      final ex = catalog.pickForMuscle(m, eq, p.injuries, p.level, exclude: exclude);
+      if (ex != null) {
+        chosen.add(ex);
+        exclude.add(ex.id);
+      }
+    }
+
+    for (final m in picked) {
+      add(m);
+    }
+    for (final m in picked.where(big.contains)) {
+      if (chosen.length >= maxEx) break;
+      add(m);
+    }
+    chosen.sort((a, b) => (b.isCompound ? 1 : 0) - (a.isCompound ? 1 : 0));
+    final eased = <BodyArea>{};
+    final planned = <PlannedExercise>[];
+    for (final e in chosen) {
+      final hit = areasOf(e).intersection(avoid);
+      eased.addAll(hit);
+      planned.add(prescribe(e, p, ease: hit.isNotEmpty));
+    }
+    final warmup = warmupFor(p);
+    return PlannedSession(
+      type: SessionType.custom,
+      exercises: planned,
+      estMinutes: estimateMinutes(planned, warmup),
+      finisher: finisherFor(p.goal),
+      warmupMin: warmup,
+      eased: eased,
+      muscles: muscles,
+    );
+  }
+
+  /// The muscles a session works (the user's pick, or the main muscle of each exercise).
+  Set<Muscle> musclesOf(PlannedSession s) => s.isCustom
+      ? s.muscles
+      : {for (final pe in s.exercises) if (catalog.byId(pe.exerciseId) case final x?) x.primary.first};
 
   static Finisher? finisherFor(Goal g) => switch (g) {
     Goal.fatLoss => Finisher.cardio,

@@ -20,6 +20,7 @@ import '../presentation/screens/profile/profile_screen.dart';
 import '../presentation/screens/progress/progress_screen.dart';
 import '../presentation/screens/schedule/schedule_screen.dart';
 import '../presentation/screens/settings/settings_screen.dart';
+import '../presentation/screens/schedule/week_builder_screen.dart';
 import '../presentation/screens/setup/setup_screen.dart';
 import '../presentation/screens/splash/splash_screen.dart';
 import '../presentation/screens/water/water_screen.dart';
@@ -114,6 +115,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/water', builder: (_, __) => const WaterScreen()),
       GoRoute(path: '/library', builder: (_, s) => LibraryScreen(day: int.tryParse(s.uri.queryParameters['day'] ?? ''))),
       GoRoute(path: '/day/:d', builder: (_, s) => DayEditScreen(day: int.parse(s.pathParameters['d']!))),
+      GoRoute(path: '/week-builder', builder: (_, __) => const WeekBuilderScreen()),
       GoRoute(path: '/achievements', builder: (_, __) => const AchievementsScreen()),
       GoRoute(path: '/settings', builder: (_, __) => const SettingsScreen()),
       GoRoute(path: '/paywall', builder: (_, __) => const PaywallScreen()),

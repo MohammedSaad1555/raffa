@@ -355,6 +355,38 @@ class AppActions {
     return editPlan(ScheduleGenerator.addExercise(ref.read(planProvider)!, day, pe));
   }
 
+  /// Makes [day] a rest day.
+  Future<List<String>> setRestDay(int day) {
+    final plan = ref.read(planProvider)!;
+    return editPlan(plan.copyWith(days: {...plan.days}..remove(day)));
+  }
+
+  /// Makes [day] a training day with the muscles the user picked.
+  Future<List<String>> setCustomDay(int day, Set<Muscle> muscles) {
+    final plan = ref.read(planProvider)!;
+    return editPlan(plan.copyWith(days: {...plan.days, day: _customSession(day, muscles)}));
+  }
+
+  /// Saves a whole week designed by the user: day -> muscles (null = keep that day's session
+  /// as it is). Days not in the map are rest days.
+  Future<List<String>> setWeek(Map<int, Set<Muscle>?> week) {
+    final plan = ref.read(planProvider)!;
+    final days = <int, PlannedSession>{
+      for (final e in week.entries)
+        if (e.value == null && plan.days[e.key] != null)
+          e.key: plan.days[e.key]!
+        else if (e.value != null && e.value!.isNotEmpty)
+          e.key: _customSession(e.key, e.value!),
+    };
+    ref.read(analyticsProvider).log('week_designed', {'days': days.length});
+    return editPlan(plan.copyWith(days: days));
+  }
+
+  PlannedSession _customSession(int day, Set<Muscle> muscles) {
+    final p = ref.read(profileProvider)!;
+    return ref.read(scheduleGeneratorProvider).buildCustomSession(muscles, p, avoid: ScheduleGenerator.avoidFor(day, p.sports));
+  }
+
   Future<void> startDeload() async {
     final plan = ref.read(planProvider)!;
     await ref.read(planProvider.notifier).save(ref.read(coachProvider).startDeload(plan, DateTime.now()));

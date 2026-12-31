@@ -35,6 +35,14 @@ class PlannedSession {
   /// Body areas trained lighter this day because of a sport (for the explanation in the UI).
   final Set<BodyArea> eased;
 
+  /// Muscles the user picked for a session they designed themselves (type == custom).
+  final Set<Muscle> muscles;
+
+  bool get isCustom => type == SessionType.custom;
+
+  /// Name shown everywhere: the coach's session name, or the muscles the user picked.
+  String get title => isCustom ? Muscle.values.where(muscles.contains).map((m) => m.label).join(' · ') : type.label;
+
   const PlannedSession({
     required this.type,
     required this.exercises,
@@ -42,6 +50,7 @@ class PlannedSession {
     this.finisher,
     this.warmupMin = 8,
     this.eased = const {},
+    this.muscles = const {},
   });
 
   PlannedSession copyWith({List<PlannedExercise>? exercises, int? estMinutes}) => PlannedSession(
@@ -51,6 +60,7 @@ class PlannedSession {
     finisher: finisher,
     warmupMin: warmupMin,
     eased: eased,
+    muscles: muscles,
   );
 
   Map<String, dynamic> toJson() => {
@@ -60,6 +70,7 @@ class PlannedSession {
     'fin': finisher?.name,
     'wu': warmupMin,
     'eased': eased.map((a) => a.name).toList(),
+    if (muscles.isNotEmpty) 'mus': muscles.map((m) => m.name).toList(),
   };
   factory PlannedSession.fromJson(Map<String, dynamic> j) => PlannedSession(
     type: enumByName(SessionType.values, j['type'], SessionType.fullBodyA),
@@ -68,6 +79,7 @@ class PlannedSession {
     finisher: j['fin'] == null ? null : enumByName(Finisher.values, j['fin'], Finisher.cardio),
     warmupMin: j['wu'] as int? ?? 8,
     eased: enumSet(BodyArea.values, j['eased']),
+    muscles: enumSet(Muscle.values, j['mus']),
   );
 }
 

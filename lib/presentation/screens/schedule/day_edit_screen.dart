@@ -7,6 +7,7 @@ import '../../../domain/entities/enums.dart';
 import '../../providers.dart';
 import '../../widgets/brand.dart';
 import '../../widgets/common.dart';
+import '../../widgets/muscle_picker.dart';
 import '../../widgets/session_widgets.dart';
 
 /// Full control over one day: swap the whole day, swap single exercises with another day,
@@ -32,7 +33,7 @@ class DayEditScreen extends ConsumerWidget {
         builder: (ctx) => _DayList(
           title: 'بدّل ${Weekdays.name(day)} مع...',
           hint: 'الحصتان تتبادلان مكانهما. لو اخترت يوم راحة تنتقل الحصة له.',
-          days: [for (final d in Weekdays.order.where((d) => d != day)) (d, plan.days[d]?.type.label ?? 'راحة')],
+          days: [for (final d in Weekdays.order.where((d) => d != day)) (d, plan.days[d]?.title ?? 'راحة')],
         ),
       );
       if (to == null || !context.mounted) return;
@@ -54,7 +55,7 @@ class DayEditScreen extends ConsumerWidget {
         builder: (ctx) => _DayList(
           title: 'بدّل ${catalog.byId(s!.exercises[idx].exerciseId)?.nameAr ?? ''}',
           hint: 'اختر اليوم اللي فيه التمرين اللي تبي تبدّل معه:',
-          days: [for (final d in others) (d, plan.days[d]!.type.label)],
+          days: [for (final d in others) (d, plan.days[d]!.title)],
         ),
       );
       if (toDay == null || !context.mounted) return;
@@ -89,12 +90,37 @@ class DayEditScreen extends ConsumerWidget {
       if (context.mounted) showWarnings(context, w, 'تم التبديل');
     }
 
+    Future<void> pickDayMuscles() async {
+      final initial = s == null ? <Muscle>{} : ref.read(scheduleGeneratorProvider).musclesOf(s);
+      final m = await pickMuscles(context, initial: {...initial}, title: 'عضلات يوم ${Weekdays.name(day)}');
+      if (m == null || !context.mounted) return;
+      final w = await actions.setCustomDay(day, m);
+      if (context.mounted) showWarnings(context, w, s == null ? 'صار ${Weekdays.name(day)} يوم تمرين 💪' : 'غيّرنا عضلات اليوم');
+    }
+
+    Future<void> makeRest() async {
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text('تخلّي ${Weekdays.name(day)} راحة؟'),
+          content: const Text('بتنشال حصة هذا اليوم. تقدر ترجعه يوم تمرين في أي وقت.'),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('لا')),
+            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('خلّه راحة')),
+          ],
+        ),
+      );
+      if (ok != true || !context.mounted) return;
+      final w = await actions.setRestDay(day);
+      if (context.mounted) showWarnings(context, w, 'صار ${Weekdays.name(day)} يوم راحة');
+    }
+
     return Scaffold(
       appBar: TitleBar(Weekdays.name(day)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
         children: [
-          Text(s?.type.label ?? 'راحة', textAlign: TextAlign.center, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
+          Text(s?.title ?? 'راحة', textAlign: TextAlign.center, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
           Dim(s == null ? 'ما فيه حصة في هذا اليوم' : '${s.exercises.length} تمارين • ${s.estMinutes} دقيقة', align: TextAlign.center, size: 13),
           if (s?.type.isFullBody ?? false)
             const Padding(
@@ -103,6 +129,12 @@ class DayEditScreen extends ConsumerWidget {
             ),
           if (s != null) ...[const SizedBox(height: 14), SessionExtras(session: s)],
           const SizedBox(height: 14),
+          FilledButton.icon(
+            onPressed: pickDayMuscles,
+            icon: Icon(s == null ? Icons.add : Icons.tune),
+            label: Text(s == null ? 'خلّه يوم تمرين (اختر العضلات)' : 'اختر عضلات هذا اليوم بنفسك'),
+          ),
+          const SizedBox(height: 10),
           OutlinedButton.icon(
             onPressed: swapDay,
             icon: const Icon(Icons.swap_horiz, color: RC.green),
@@ -162,6 +194,14 @@ class DayEditScreen extends ConsumerWidget {
               icon: const Icon(Icons.add, color: RC.green),
               label: const Text('أضف تمرين من المكتبة'),
             ),
+          if (s != null) ...[
+            const SizedBox(height: 10),
+            TextButton.icon(
+              onPressed: makeRest,
+              icon: const Icon(Icons.bedtime_outlined, color: RC.danger),
+              label: const Text('خلّه يوم راحة', style: TextStyle(color: RC.danger)),
+            ),
+          ],
           const SizedBox(height: 12),
           const Dim('رفّاع ينبّهك لو صار تعارض مع رياضتك أو تكررت نفس العضلات، والقرار لك.', size: 12, align: TextAlign.center),
         ],

@@ -16,7 +16,7 @@ enum Injury { lowerBack, knee, shoulder, wrist }
 
 enum MovementPattern { squat, hinge, lunge, pushH, pushV, pullH, pullV, core, arms, shoulderIso, legIso, calves }
 
-enum SessionType { fullBodyA, fullBodyB, upper, lower, push, pull, legs, fullBodyC }
+enum SessionType { fullBodyA, fullBodyB, upper, lower, push, pull, legs, fullBodyC, custom }
 
 enum Effort { easy, ok, hard }
 
@@ -176,6 +176,7 @@ extension SessionTypeL on SessionType {
     SessionType.push => 'دفع: صدر وأكتاف',
     SessionType.pull => 'سحب: ظهر وبايسبس',
     SessionType.legs => 'أرجل',
+    SessionType.custom => 'تمرين مخصص',
   };
 
   bool get isFullBody => this == SessionType.fullBodyA || this == SessionType.fullBodyB || this == SessionType.fullBodyC;
@@ -194,6 +195,7 @@ extension SessionTypeL on SessionType {
     SessionType.lower || SessionType.legs => {Muscle.quads, Muscle.hamstrings, Muscle.glutes, Muscle.calves, Muscle.core},
     SessionType.push => {Muscle.chest, Muscle.shoulders, Muscle.triceps, Muscle.core},
     SessionType.pull => {Muscle.back, Muscle.biceps, Muscle.shoulders, Muscle.core},
+    SessionType.custom => Muscle.values.toSet(),
   };
 }
 

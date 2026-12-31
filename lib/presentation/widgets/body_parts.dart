@@ -11,6 +11,7 @@ String sessionMuscles(SessionType t) => switch (t) {
   SessionType.push => 'الصدر · الأكتاف · الترايسبس',
   SessionType.pull => 'الظهر · البايسبس',
   SessionType.lower || SessionType.legs => 'الأرجل · الأرداف',
+  SessionType.custom => '',
 };
 
 /// Energy picked on the home screen (0 low, 1 normal, 2 high); pre-fills the workout check-in.

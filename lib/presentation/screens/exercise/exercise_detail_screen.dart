@@ -39,7 +39,7 @@ class ExerciseDetailScreen extends ConsumerWidget {
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(Weekdays.name(d), style: const TextStyle(fontWeight: FontWeight.w600)),
-                subtitle: Text(plan.days[d]!.type.label, style: const TextStyle(color: RC.dim)),
+                subtitle: Text(plan.days[d]!.title, style: const TextStyle(color: RC.dim)),
                 trailing: Icon(
                   plan.days[d]!.exercises.any((e) => e.exerciseId == id) ? Icons.check : Icons.add,
                   color: RC.green,

@@ -131,7 +131,7 @@ class WeekPlanView extends ConsumerWidget {
                             style: TextStyle(fontSize: 12, color: day == today ? RC.green : RC.dim, fontWeight: FontWeight.w600),
                           ),
                           Text(
-                            s?.type.label ?? (sport.isNotEmpty ? sport : 'راحة'),
+                            s?.title ?? (sport.isNotEmpty ? sport : 'راحة'),
                             style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: s == null && sport.isEmpty ? RC.faint : RC.text),
                           ),
                           if (s != null) Dim('${s.exercises.length} تمارين • ${s.estMinutes} د', size: 12),

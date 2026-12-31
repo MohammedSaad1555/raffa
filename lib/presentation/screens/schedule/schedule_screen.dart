@@ -113,6 +113,14 @@ class ScheduleScreen extends ConsumerWidget {
             size: 13,
           ),
           const SizedBox(height: 14),
+          FilledButton.icon(
+            onPressed: () => context.push('/week-builder'),
+            icon: const Icon(Icons.edit_calendar_outlined),
+            label: const Text('صمّم جدولك بنفسك'),
+          ),
+          const SizedBox(height: 6),
+          const Dim('أو اضغط على أي يوم تحت: تخليه تمرين أو راحة، أو تختار عضلاته.', size: 12, align: TextAlign.center),
+          const SizedBox(height: 14),
           for (final w in warnings)
             Padding(
               padding: const EdgeInsets.only(bottom: 10),

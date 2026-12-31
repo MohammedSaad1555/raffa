@@ -122,7 +122,7 @@ class NotificationService {
       await _schedule(
         id: _workoutBase + e.key,
         title: 'مستعد لتمرينك؟',
-        body: '${e.value.type.label} • ${e.value.estMinutes} دقيقة تقريبًا',
+        body: '${e.value.title} • ${e.value.estMinutes} دقيقة تقريبًا',
         when: _next(e.key, hour, minute),
         match: DateTimeComponents.dayOfWeekAndTime,
         payload: '/home?ready=1',
